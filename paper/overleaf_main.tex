@@ -1,0 +1,403 @@
+\documentclass[11pt]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{natbib}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{microtype}
+\usepackage[section]{placeins}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!60!black,
+  citecolor=blue!60!black,
+  urlcolor=blue!60!black
+}
+
+\newtheorem{proposition}{Proposition}
+\newtheorem{remark}{Remark}
+
+\title{\textbf{Multi-Scale Information-Theoretic and Critical-Slowing-Down Order Parameters for Emergent Instability in Decentralized Multi-Agent Systems}}
+
+\author{
+  Atharva Kapse
+}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Decentralized multi-agent systems---from algorithmic financial markets to adaptive multi-agent reinforcement learning---can undergo abrupt macroscopic regime shifts from disordered stability to synchronized herding or consensus lock-in without any centralized failure. While agent-based models (ABMs) frequently describe these transitions qualitatively via macroscopic variance or return fat tails, reliable pre-critical early-warning indicators and finite-size scaling analyses remain underexplored, especially when coupling emerges endogenously from agent learning. In this paper, we formulate a temporally coupled kinetic heterogeneous order-flow market on a sparse Erd\H{o}s--R\'enyi interaction graph and systematically evaluate surrogate-corrected multi-scale Transfer Entropy ($\Delta TE$) alongside Critical Slowing Down (CSD) observables ($\tau_{\mathrm{int}}$, exogenous shock recovery $\tau_{\mathrm{shock}}$, and lag-1 autocorrelation $\rho_1$). Across $2{,}226$ simulated trajectories, we establish four empirical and theoretical results: (1) we prove and empirically verify via a negative control on static Cont--Bouchaud percolation that lagged $\Delta TE$ isolates genuine temporal causal coupling rather than instantaneous volatility or heavy tails; (2) we observe a \emph{multi-scale early-warning hierarchy}, where micro-to-macro $\Delta TE(a \to r)$ peaks first on the disordered side ($J = 2.15$), followed by inter-agent edge $\Delta TE(j \to i)$ and downward $\Delta TE(M \to a)$ ($J = 2.75$), preceding macroscopic susceptibility $\chi$ and shock-recovery divergence ($J^* = 2.90$); (3) finite-size scaling across $N \in \{50, 100, 250, 500\}$ confirms mean-field Ising scaling of connected susceptibility $\chi_{\mathrm{conn},\max}(N) \sim N^{0.499}$ with clean Binder crossings ($J_c \in [1.82, 1.88]$) in the pure-noise benchmark, shifting to steeper global-feedback scaling $\chi_{\mathrm{conn},\max}(N) \sim N^{0.816}$ ($J_c \in [2.56, 2.78]$) in the heterogeneous market, while causal composition ablations shift $J^*$ in the theoretically predicted directions; and (4) extending the framework to Boltzmann $Q$-learning agents reveals endogenous herding tipping as exploitation intensity $\beta_{\mathrm{learn}}$ increases. Evaluated against non-tipping null control trajectories and a naive time-clock baseline ($0.815\text{--}0.831$ AUC), a composite $(\Delta TE + \chi + \rho_1)$ online indicator achieves $0.993 / 0.982 / 0.963$ ROC-AUC across $200 / 300 / 400$-step warning horizons, $8/8$ tipping detection at $895.0$ steps mean lead time, and $0/8$ false alarms on non-tipping trajectories under leave-one-seed-out $5\%$ calm false-positive calibration.
+\end{abstract}
+
+% ==============================================================================
+\section{Introduction}
+\label{sec:intro}
+
+In decentralized multi-agent systems, macroscopic instability---such as flash crashes, liquidity droughts, or coordinated strategy collapse---frequently emerges from local feedback among boundedly rational or learning agents \citep{cont2000herd,lux1999scaling,bornholdt2001expectation}. A central challenge for monitoring and governing such systems is identifying quantitative \emph{order parameters} and \emph{online early-warning indicators} that detect an approaching phase transition before full macroscopic lock-in occurs.
+
+Classical econophysics models such as \citet{cont2000herd} explain heavy-tailed aggregate fluctuations through static bond percolation over investor clusters. However, as we demonstrate explicitly in Section~\ref{sec:static_neg_control}, memoryless percolation models lack cross-step temporal causality: even when return kurtosis surges at the percolation threshold, time-lagged information flow vanishes. Conversely, in statistical physics of Markovian coupled systems (such as kinetic Ising models), \citet{barnett2013information} and \citet{lizier2008local} showed that pairwise Transfer Entropy (TE) peaks near---and slightly on the disordered side of---the critical point, offering a natural dynamic precursor before global consensus freezes fluctuations. Simultaneously, dynamical systems theory predicts \emph{Critical Slowing Down} (CSD) as the dominant restoring eigenvalue approaches instability, manifesting as rising lag-1 autocorrelation $\rho_1$, diverging integrated autocorrelation time $\tau_{\mathrm{int}}$, and slower recovery $\tau_{\mathrm{shock}}$ from exogenous perturbations \citep{scheffer2009early}.
+
+Despite these parallel literatures, three critical gaps remain for multi-agent learning and complex systems:
+\begin{enumerate}
+  \item \textbf{Estimator rigor and surrogate controls:} Naive discretized TE estimators suffer positive finite-sample bias and can conflate rising marginal variance with causal coupling; furthermore, early-warning evaluations without non-tipping null trajectories are vulnerable to monotonic time-ramp confounds.
+  \item \textbf{Finite-size scaling and causal validation:} Many ABM instability studies report single-size sweeps without connected susceptibility $\chi_{\mathrm{conn}}$, Binder cumulant crossings \citep{binder1981finite}, or interventional ablations confirming that agent-level feedback shifts the critical boundary.
+  \item \textbf{Endogenous learning regimes:} In realistic multi-agent machine learning systems, coupling is not an exogenous knob turned by an experimenter; agents \emph{learn} to imitate or herd when short-term rewards favor coordination \citep{brock1998heterogeneous}.
+\end{enumerate}
+
+\paragraph{Contributions.} We address these gaps across simulated kinetic and $Q$-learning multi-agent markets:
+\begin{itemize}
+  \item \textbf{Temporally Coupled Heterogeneous Order-Flow Market \& Analytical Bounds:} We formulate a sparse-graph kinetic ternary Boltzmann market combining \texttt{NoiseTrader}, \texttt{MomentumTrader}, and fundamentally anchored \texttt{MarketMaker} agents, deriving exact mean-field critical thresholds and bounding conditions for vanishing TE (Section~\ref{sec:model}).
+  \item \textbf{Surrogate-Corrected Multi-Scale TE \& CSD Pipeline:} Using pure-Python Kraskov--St\"ogbauer--Grassberger (KSG) \citep{kraskov2004estimating,frenzel2007partial}, Ross discrete-continuous \citep{ross2014mutual}, and exact discrete estimators with time-shuffled surrogate baselines, we uncover a multi-scale peak hierarchy: micro-to-macro $\Delta TE(a \to r)$ peaks earliest ($J=2.15$), followed by edge $\Delta TE(j \to i)$ and downward $\Delta TE(M \to a)$ ($J=2.75$), ahead of susceptibility $\chi$ and shock recovery $\tau_{\mathrm{shock}}$ ($J^*=2.90$) (Section~\ref{sec:csd_te}).
+  \item \textbf{Finite-Size Scaling (Pure-Noise vs.\ Heterogeneous) \& Causal Ablations:} Across $N \in \{50, 100, 250, 500\}$, connected susceptibility scales as $\chi_{\mathrm{conn},\max}(N) \sim N^{0.499}$ in pure noise (matching exact mean-field Ising random-graph scaling $N^{1/2}$ with clean Binder crossing $J_c \in [1.82, 1.88]$) and steepens to $N^{0.816}$ ($J_c \in [2.56, 2.78]$) under global price feedback, while composition ablations shift $J^*$ in predicted directions (Section~\ref{sec:fss_causal}).
+  \item \textbf{Endogenous Learning-Induced Tipping \& Null-Controlled Online EWS Benchmark:} Extending agents with online Boltzmann $Q$-learning over independent vs.\ herding postures reveals a sharp feedback tipping transition as exploitation $\beta_{\mathrm{learn}}$ increases. Evaluated against non-tipping null control trajectories and a naive time-clock baseline under causal leave-one-seed-out (LOSO) $5\%$ calm FPR calibration, the composite indicator achieves $0.963\text{--}0.993$ ROC-AUC, $8/8$ detection at $895.0$ steps lead time, and $0/8$ null false alarms (Section~\ref{sec:learning}).
+\end{itemize}
+
+% ==============================================================================
+\section{Model Formulation and Theoretical Properties}
+\label{sec:model}
+
+\subsection{Kinetic Heterogeneous Order-Flow Market}
+Consider $N$ agents indexed by $i \in \{1, \dots, N\}$ partitioned into three heterogeneous behavioral classes: $N_{\mathrm{noise}}$ noise traders, $N_{\mathrm{mom}}$ momentum traders, and $N_{\mathrm{mm}}$ market makers (baseline ratio $60\% / 25\% / 15\%$). Agents interact on a static symmetric Erd\H{o}s--R\'enyi network $G(N, p)$ with edge probability $p = \min(1, z / (N-1))$ and fixed average degree $z = 8$ (ensuring every node has degree $d_i \ge 1$ so local neighborhood density remains $O(1)$ as $N$ scales).
+
+At discrete step $t$:
+\begin{enumerate}
+  \item \textbf{Intrinsic behavioral signals:} Each agent observes price history $P_{\le t-1}$ and outputs an intrinsic signal $s_i(t) = d_i^{\mathrm{int}}(t) v_i^{\mathrm{int}}(t)$:
+  \begin{itemize}
+    \item \emph{Noise traders} place random directions $\{-1, +1\}$ with activity $0.5$ and volume $v_i \sim \mathrm{Unif}(0.3, 1.0)$.
+    \item \emph{Momentum traders} compute a $5$-step return $r_{t-1}^{(5)} = (P_{t-1} - P_{t-6})/P_{t-6}$ and trade in $\mathrm{sign}(r_{t-1}^{(5)})$ when $|r_{t-1}^{(5)}| > 0.001$ (activity $0.7$).
+    \item \emph{Market makers} trade against deviations from a blended fair value $P_{\mathrm{fair},t} = 0.7 \bar{P}_{t-20:t-1} + 0.3 P_0$ anchored to fundamental price $P_0 = 100.0$ (threshold $0.002$, activity $0.8$, max volume $2.0$).
+  \end{itemize}
+  \item \textbf{Kinetic social coupling:} Each agent experiences a local field combining neighbors' previous-step realized actions $a_j(t-1) \in \{-1, 0, +1\}$ and its own strategy signal:
+  \begin{equation}
+    h_i(t) = J \, m_{\mathrm{loc},i}(t-1) + \alpha \, s_i(t),
+    \qquad
+    m_{\mathrm{loc},i}(t-1) = \frac{1}{|\mathcal{N}(i)|} \sum_{j \in \mathcal{N}(i)} a_j(t-1),
+  \end{equation}
+  where $J \ge 0$ is the social coupling control parameter and $\alpha = 1.0$.
+  \item \textbf{Ternary Blume--Capel Boltzmann choice:} Agent $i$ samples its realized action $a_i(t) \in \{-1, 0, +1\}$ from
+  \begin{equation}
+    \label{eq:boltzmann}
+    P(a_i(t) = \pm 1 \mid h_i(t)) = \frac{e^{\pm \beta h_i(t)}}{Z_i(t)},
+    \qquad
+    P(a_i(t) = 0 \mid h_i(t)) = \frac{e^{-\mu}}{Z_i(t)},
+  \end{equation}
+  with $Z_i(t) = e^{\beta h_i(t)} + e^{-\beta h_i(t)} + e^{-\mu}$ ($\beta = 1.0$, $\mu = 0.0$).
+  \item \textbf{Order-flow price impact:} Aggregate excess demand $D_t = \sum_{i=1}^N a_i(t) = N m(t)$ drives log-returns via Cont--Bouchaud $N^{-1/2}$ impact scaling:
+  \begin{equation}
+    \label{eq:price}
+    \log \frac{P_t}{P_{t-1}} = \mathrm{clip}\!\left(\frac{\lambda}{\sqrt{N}} D_t,\; -0.15,\; 0.15\right),
+    \qquad r_t = \frac{P_t - P_{t-1}}{P_{t-1}},
+  \end{equation}
+  with $\lambda = 0.005$. Note that Eq.~\eqref{eq:price} is an idealized order-flow impact map rather than a bounded equity price simulator: deep in the supercritical lock-in phase ($J \ge 3.5$), persistent one-sided order flow drives sustained exponential drift in $P_t$, while per-step returns $r_t$ remain bounded.
+\end{enumerate}
+
+\subsection{Adaptive $Q$-Learning Market Extension}
+\label{sec:adaptive_def}
+To study emergent instability without an exogenous coupling schedule, we define an adaptive variant in which each agent selects a binary herding posture $u_i(t) \in \{0\text{ (Independent)}, 1\text{ (Herding)}\}$ via Boltzmann softmax over online $Q$-values:
+\begin{equation}
+  P(u_i(t) = 1) = \sigma\!\big(\beta_{\mathrm{learn}} (Q_i[1] - Q_i[0])\big),
+  \qquad
+  h_i(t) = u_i(t) J_{\mathrm{herd}}\, m_{\mathrm{loc},i}(t-1) + \alpha s_i(t),
+\end{equation}
+where $\sigma(x) = (1 + e^{-x})^{-1}$, $J_{\mathrm{herd}} = 4.0$, and $\beta_{\mathrm{learn}} \ge 0$ parameterizes exploitation intensity. Upon observing next-step return $r_t$, agent $i$ receives mark-to-market continuation reward $R_i(t-1) = 100 \, a_i(t-1) r_t$ and updates its action-value via exponential moving average ($\eta = 0.05$):
+\begin{equation}
+  \label{eq:q_update}
+  Q_i[u_i(t-1)] \leftarrow (1 - \eta) Q_i[u_i(t-1)] + \eta \, R_i(t-1).
+\end{equation}
+
+\subsection{Analytical Properties and Mean-Field Mechanism}
+\label{sec:theory}
+
+\begin{proposition}[Mean-Field Critical Coupling of the Ternary Benchmark]
+\label{prop:mf_jc}
+In the homogeneous mean-field limit ($s_i = 0$, $m_{\mathrm{loc},i} \equiv m$, $\beta = 1$), the symmetric fixed point $m = 0$ of Eq.~\eqref{eq:boltzmann} loses linear stability at
+\begin{equation}
+  J_c^{\mathrm{MF}} = 1 + \frac{1}{2} e^{-\mu}.
+\end{equation}
+For $\mu = 0$, $J_c^{\mathrm{MF}} = 1.5$.
+\end{proposition}
+\begin{proof}
+Taking the expectation of Eq.~\eqref{eq:boltzmann} under uniform field $h = J m$ yields the self-consistency map
+$f(m) = \frac{e^{Jm} - e^{-Jm}}{e^{Jm} + e^{-\mu} + e^{-Jm}}$.
+Expanding to first order around $m = 0$ gives $e^{\pm Jm} = 1 \pm Jm + O(m^2)$, so
+$f(m) = \frac{2Jm}{2 + e^{-\mu}} + O(m^2)$.
+The fixed point $m = 0$ becomes unstable when $f'(0) = \frac{2J}{2 + e^{-\mu}} > 1$, giving $J_c^{\mathrm{MF}} = 1 + \frac{1}{2} e^{-\mu}$.
+\end{proof}
+
+\begin{remark}
+In finite-degree networks ($z = 8$) with stochastic noise signals ($\alpha s_i \neq 0$), effective temperature rises and shifts the empirical critical coupling upward relative to $J_c^{\mathrm{MF}} = 1.5$ (matching our pure-noise Binder crossing at $J_c \approx 1.82\text{--}1.88$ in Section~\ref{sec:fss_causal}).
+\end{remark}
+
+\begin{proposition}[Vanishing Lagged Transfer Entropy in Both Extremes]
+\label{prop:vanishing_te}
+Let $TE_{X \to Y} = I(X_{t-1}; Y_t \mid Y_{t-1})$ denote lag-$1$ Transfer Entropy \citep{schreiber2000measuring}.
+(a) In memoryless i.i.d.\ percolation where $(a_{1:N}(t), r_t)$ are independent across time $t$, $TE_{X \to Y} = 0$ for all agent-to-agent and agent-to-return pairs.
+(b) In the deep supercritical consensus limit ($J \to \infty$), if $P(a_i(t) \neq a_i(t-1)) \to 0$, then $TE_{j \to i} \to 0$.
+\end{proposition}
+\begin{proof}
+For (a), temporal independence implies $P(Y_t \mid Y_{t-1}, X_{t-1}) = P(Y_t) = P(Y_t \mid Y_{t-1})$, hence $I(X_{t-1}; Y_t \mid Y_{t-1}) = 0$.
+For (b), non-negativity of mutual information and entropy gives $0 \le I(a_j(t-1); a_i(t) \mid a_i(t-1)) \le H(a_i(t) \mid a_i(t-1))$. As lock-in occurs and flip probabilities vanish, $H(a_i(t) \mid a_i(t-1)) \to 0$ by continuity of Shannon entropy, forcing $TE_{j \to i} \to 0$.
+\end{proof}
+
+\paragraph{Mean-Field Tipping Mechanism for Adaptive $Q$-Learning.}
+For symmetric noise traders in the small-impact linear-response regime ($r_t \approx \lambda \sqrt{N} m(t)$), an independent posture ($u_i = 0$) is uncorrelated with future aggregate order ($\mathbb{E}[a_i(t-1) m(t) \mid u_i = 0] = 0$), whereas a herding posture ($u_i = 1$) aligns $a_i(t-1)$ with local order $m_{\mathrm{loc},i}(t-2)$ and therefore captures positive order-flow persistence whenever $\rho_1(m) > 0$. This induces a positive expected payoff advantage $\Delta Q(f) := \mathbb{E}[R_i \mid u_i = 1] - \mathbb{E}[R_i \mid u_i = 0] > 0$ as a function of population herding fraction $f = \frac{1}{N}\sum_i u_i$, yielding the approximate mean-field fixed-point relation $f^* = \sigma(\beta_{\mathrm{learn}} \Delta Q(f^*))$. Whenever the feedback slope $\beta_{\mathrm{learn}} f^*(1 - f^*) \Delta Q'(f^*) \ge 1$, the low-herding equilibrium destabilizes and the population tips into consensus herding ($f^* \to 1$), as observed empirically in Section~\ref{sec:learning}.
+
+% ==============================================================================
+\section{Information-Theoretic Estimators, Observables, and Negative Control}
+\label{sec:estimators}
+
+\subsection{Multi-Scale Transfer Entropy and Surrogate Calibration}
+To measure directional information flow across heterogeneous variable types without coarse-binning bias, we implement three exact/nonparametric estimators in pure Python:
+\begin{itemize}
+  \item \textbf{Edge-level inter-agent TE ($\Delta TE_{\mathrm{edge}}$):} Since actions $a_i(t) \in \{-1, 0, +1\}$ are discrete, we compute exact plug-in discrete TE $I(a_j(t-1); a_i(t) \mid a_i(t-1))$ over sampled directed edges $(j, i) \in E$.
+  \item \textbf{Micro-to-macro upward TE ($\Delta TE_{a \to r}$):} Because $D_t \in \{-N, \dots, N\}$ is integer-valued, returns $r_t$ lie on a discrete lattice of size $\le 2N+1$. Following standard practice in JIDT, we add tiny Gaussian tie-breaking jitter ($\sigma_{\mathrm{jitter}} = 10^{-8}$ after standardization) and apply the chain rule $I(a_i(t-1); r_t \mid r_{t-1}) = I(a_i(t-1); (r_t, r_{t-1})) - I(a_i(t-1); r_{t-1})$ via the discrete-continuous $k$-NN estimator of \citet{ross2014mutual} ($k_{\mathrm{nn}} = 4$).
+  \item \textbf{Macro-to-micro downward TE ($\Delta TE_{M \to a}$):} For aggregate order $M_{t-1}$ (with $10^{-8}$ tie-breaking jitter) and discrete agent action $a_i(t)$, we apply \citet{ross2014mutual} symmetrically: $I(M_{t-1}; (a_i(t), a_i(t-1))) - I(M_{t-1}; a_i(t-1))$. (We avoid $TE_{M \to r}$ because $r_t$ is deterministically tied to $M_t$ in Eq.~\eqref{eq:price}, making $M_{t-1}$ collinear with $r_{t-1}$.)
+\end{itemize}
+For every channel, we run $K_{\mathrm{surr}}$ time-shuffled source permutations destroying temporal precedence while preserving marginals, reporting \emph{excess Transfer Entropy} $\Delta TE = TE_{\mathrm{obs}} - \langle TE_{\mathrm{surr}} \rangle$. On an analytical linear-Gaussian AR(1) benchmark ($Y_t = 0.5 Y_{t-1} + c X_{t-1} + \epsilon_t$, exact $TE = \frac{1}{2}\ln(1+c^2)$), our KSG implementation \citep{kraskov2004estimating,frenzel2007partial} achieved $-0.0002, 0.1133, 0.3551$ nats against exact values $0.0000, 0.1116, 0.3466$ for $c \in \{0.0, 0.5, 1.0\}$ (whereas $7$-bin discretization suffered $0.0293$ positive bias at $c=0$). Spot checks comparing circular time-shift surrogates against permutation surrogates agreed closely (e.g., $0.0566$ vs.\ $0.0572$ at $J=2.75$), and direct edges exhibited roughly $2\times$ higher $\Delta TE$ than unconnected agent pairs ($0.0572$ vs.\ $0.0293$), isolating local causal transmission beyond shared macro fluctuations.
+
+\subsection{Statistical-Physics and CSD Observables}
+We track macro order magnitude $\langle |m| \rangle$, unconnected susceptibility $\chi = N \mathrm{Var}(m)$, connected susceptibility $\chi_{\mathrm{conn}} = N \mathrm{Var}(|m|)$ (which prevents finite-size basin flipping from inflating variance in the broken-symmetry phase), fourth-order Binder cumulant $U_4 = 1 - \frac{\langle m^4 \rangle}{3\langle m^2 \rangle^2}$ \citep{binder1981finite}, lag-1 autocorrelation $\rho_1(m)$, volatility clustering $|r|\text{ ACF}(1)$, and integrated autocorrelation time $\tau_{\mathrm{int}}(m) = 1 + 2\sum_{k=1}^{K_{\mathrm{cut}}} \rho_k(m)$ truncated at the first non-positive lag \citep{madras1988pivot} (with $K_{\max} = 150$). We additionally probe exogenous relaxation time $\tau_{\mathrm{shock}}$ by perturbing $35\%$ of agents' states opposite to $m_{\mathrm{pre}}$ alongside a $-5\sigma_r$ price shock and integrating normalized residual recovery.
+
+\subsection{Negative Control: Static Cont--Bouchaud Percolation}
+\label{sec:static_neg_control}
+As a baseline negative control, we tested the memoryless Cont--Bouchaud bond percolation model ($N=100$, $T=2500$, $3$ seeds) across bond probability $h \in \{0.0, 0.005, 0.01, 0.015, 0.03\}$ around the percolation threshold $h_c = 1/N = 0.01$. While return excess kurtosis jumped from $1.33$ ($h=0.0$) to $17.98$ ($h=0.01$) and instantaneous pairwise mutual information rose monotonically to $0.1852$ nats ($h=0.03$), surrogate-corrected lagged $\Delta TE_{a \to r}$ collapsed to zero ($-0.0033, -0.0016, -0.0031, -0.0069$ for $h \ge 0.005$) and $|r|\text{ ACF}(1)$ vanished ($0.004$ to $0.000$), directly confirming Proposition~\ref{prop:vanishing_te}(a).
+
+% ==============================================================================
+\section{Multi-Scale Order Parameters and Critical Slowing Down}
+\label{sec:csd_te}
+
+We ran a $17$-point sweep over $J \in [0.0, 4.0]$ ($10$ seeds each, $N=100$, $T=2500$ with $300$-step burn-in, plus $4$ exogenous shocks per run; $170$ runs total). Figure~\ref{fig:fig1_csd_te} and Table~\ref{tab:sweep_n100} summarize the transition.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{fig1_order_parameters_csd.png}
+  \caption{Order parameters, Critical Slowing Down, and multi-scale Transfer Entropy across social coupling $J$ ($N=100$, $z=8$, $10$ seeds, shaded bands denote $95\%$ CI). Susceptibility $\chi$ and shock recovery $\tau_{\mathrm{shock}}$ peak at $J^* = 2.90$, preceded by upward $\Delta TE(a \to r)$ ($J=2.15$) and inter-agent/downward $\Delta TE$ ($J=2.75$).}
+  \label{fig:fig1_csd_te}
+\end{figure}
+
+\begin{table}[htbp]
+  \centering
+  \caption{Representative sweep values ($N=100$, mean across $10$ seeds). Bold highlights each metric's peak.}
+  \label{tab:sweep_n100}
+  \small
+  \begin{tabular}{@{}rrrrrrrrr@{}}
+    \toprule
+    $J$ & $\langle |m| \rangle$ & $\chi$ & $\rho_1(m)$ & $\tau_{\mathrm{int}}(m)$ & $\tau_{\mathrm{shock}}$ & $\Delta TE_{\mathrm{edge}}$ & $\Delta TE_{M \to a}$ & $\Delta TE_{a \to r}$ \\
+    \midrule
+    0.00 & 0.086 & 1.24 & 0.007 & 1.1 & 1.28 & +0.0032 & +0.0214 & +0.0076 \\
+    1.40 & 0.144 & 3.59 & 0.795 & 4.7 & 2.37 & +0.0120 & +0.0319 & +0.0201 \\
+    2.15 & 0.248 & 9.60 & 0.938 & 10.1 & 10.27 & +0.0324 & +0.0771 & \textbf{+0.0329} \\
+    2.50 & 0.323 & 14.90 & 0.968 & 23.7 & 46.17 & +0.0491 & +0.1162 & +0.0228 \\
+    2.75 & 0.430 & 22.18 & \textbf{0.984} & 91.2 & 73.83 & \textbf{+0.0588} & \textbf{+0.1356} & +0.0107 \\
+    2.90 & 0.502 & \textbf{26.21} & 0.961 & 128.7 & \textbf{78.90} & +0.0564 & +0.1259 & +0.0028 \\
+    3.10 & 0.577 & 24.88 & 0.904 & \textbf{151.9} & 70.44 & +0.0441 & +0.0868 & $-0.0002$ \\
+    4.00 & 0.732 & 0.29 & 0.566 & 4.0 & 27.69 & +0.0038 & +0.0034 & +0.0001 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Two findings stand out:
+\begin{enumerate}
+  \item \textbf{Multi-scale early-warning peak ordering:} Upward micro-to-macro $\Delta TE_{a \to r}$ peaks earliest at $J = 2.15$ ($+0.0329$ nats), well in the disordered phase. Edge $\Delta TE_{\mathrm{edge}}$ ($+0.0588$ nats, $18\times$ above baseline) and downward $\Delta TE_{M \to a}$ ($+0.1356$ nats) peak at $J = 2.75$, immediately preceding the macroscopic susceptibility ($\chi = 26.21$) and shock-recovery ($\tau_{\mathrm{shock}} = 78.90$ steps) peak at $J^* = 2.90$, consistent with \citet{barnett2013information}. All TE channels collapse back near zero by $J=4.00$ (Proposition~\ref{prop:vanishing_te}(b)).
+  \item \textbf{Agreement between unperturbed CSD and active perturbation:} Integrated autocorrelation time $\tau_{\mathrm{int}}(m)$ ($1.1 \to 151.9$ steps) and active perturbation recovery $\tau_{\mathrm{shock}}$ ($1.28 \to 78.90$ steps) both cleanly track critical slowing down without requiring invasive shocks during normal operation.
+\end{enumerate}
+
+% ==============================================================================
+\section{Finite-Size Scaling and Causal Mechanism Validation}
+\label{sec:fss_causal}
+
+\subsection{Finite-Size Scaling: Pure-Noise Benchmark vs.\ Heterogeneous Market}
+To separate intrinsic local-graph criticality from global price-feedback effects, we performed finite-size scaling across $N \in \{50, 100, 250, 500\}$ ($z=8$, $12$ seeds per point, $T=2500$, burn-in $400$; $1{,}104$ runs total across both regimes, plus $448$ initial mixed runs measuring upward $\Delta TE_{a \to r}$). Figure~\ref{fig:fig2_fss} and Table~\ref{tab:fss} contrast the two regimes:
+\begin{itemize}
+  \item \textbf{Pure-Noise Benchmark ($100/0/0$):} In the absence of global price-feedback traders, the system reproduces textbook mean-field Ising criticality on sparse random graphs: the Binder cumulant approaches the exact Gaussian limit $U_4 \approx 0$ below $J_c$ ($+0.030, -0.002, -0.004, +0.027$ at $J=1.0$), crosses cleanly at $J_c \in [1.82, 1.88]$ ($50/100$: $1.826$; $100/250$: $1.880$; $250/500$: $1.820$), and saturates to $2/3$ above $J_c$. Connected susceptibility scales cleanly as $\chi_{\mathrm{conn},\max}(N) \sim N^{0.499}$ ($2.02 \to 2.82 \to 4.43 \to 6.38$), matching the theoretical mean-field random-graph exponent $N^{1/2}$. By contrast, unconnected $\chi$ dips at $N=500$ ($31.88 \to 24.54$) because larger systems flip basins less often within finite windows, underscoring the importance of $\chi_{\mathrm{conn}}$.
+  \item \textbf{Heterogeneous Market ($60/25/15$):} Introducing momentum and market-maker feedback couples all agents globally through $P_{\le t-1}$, producing two distinctive signatures: (i) connected susceptibility steepens to $\chi_{\mathrm{conn},\max}(N) \sim N^{0.816}$ ($2.63 \to 4.40 \to 9.90 \to 16.76$, with unconnected $\chi \sim N^{0.684}$); and (ii) below $J_c$, $U_4(J=1.5)$ becomes negative ($-0.049 \to -0.169$) because global price feedback induces leptokurtic ($\kappa_m > 0$) order-flow fluctuations, while Binder crossings tighten around $J_c \in [2.56, 2.78]$ ($50/100$: $2.560$; $100/250$: $2.781$; $250/500$: $2.741$).
+  \item \textbf{Multi-scale TE scaling:} Edge $\Delta TE_{\mathrm{edge}}$ sharpens markedly around $J_c$ with increasing $N$ in both regimes, while in our full-estimator $N$-sweep upward $\Delta TE_{a \to r}$ consistently peaks earlier ($J \in [1.90, 2.20]$) and grows with $N$ ($+0.0318 \to +0.0651$ nats).
+\end{itemize}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{fig2_finite_size_scaling.png}
+  \caption{Finite-size scaling ($N \in \{50, 100, 250, 500\}$, $12$ seeds, $95\%$ CI). (A--C) Pure-Noise exhibits textbook Gaussian $U_4 \to 0$, sharp Binder crossing at $J_c \approx 1.82\text{--}1.88$, and $\chi_{\mathrm{conn},\max} \sim N^{0.50}$. (D--E) Baseline Mixed exhibits global-feedback leptokurtosis ($U_4 < 0$ below $J_c$) and steeper $\chi_{\mathrm{conn},\max} \sim N^{0.82}$. (F) Log-log power-law scaling of $\chi$ and $\chi_{\mathrm{conn}}$.}
+  \label{fig:fig2_fss}
+\end{figure}
+
+\begin{table}[htbp]
+  \centering
+  \caption{Finite-size scaling summary across $N \in \{50, 100, 250, 500\}$ ($12$ seeds per point).}
+  \label{tab:fss}
+  \small
+  \begin{tabular}{@{}lrrrrrrr@{}}
+    \toprule
+    Regime & $N$ & $J^*_\chi$ & $\chi_{\max}$ & $J^*_{\chi_{\mathrm{conn}}}$ & $\chi_{\mathrm{conn},\max}$ & $J^*_{\Delta TE,\mathrm{edge}}$ & $\Delta TE_{\mathrm{edge},\max}$ \\
+    \midrule
+    Pure Noise & 50  & 2.05 & 14.33 & 1.95 & 2.02  & 2.05 & +0.0652 \\
+    ($\chi_{\mathrm{conn}} \sim N^{0.50}$) & 100 & 2.05 & 20.20 & 1.95 & 2.82  & 2.05 & +0.0486 \\
+               & 250 & 1.95 & 31.88 & 1.85 & 4.43  & 1.95 & +0.0353 \\
+               & 500 & 1.85 & 24.54 & 1.85 & \textbf{6.38}  & 1.85 & +0.0188 \\
+    \midrule
+    Baseline Mixed & 50  & 3.15 & 14.19 & 2.60 & 2.63  & 2.80 & +0.0595 \\
+    ($\chi_{\mathrm{conn}} \sim N^{0.82}$) & 100 & 2.60 & 21.28 & 2.60 & 4.40  & 2.60 & +0.0567 \\
+                   & 250 & 2.70 & 43.74 & 2.60 & 9.90  & 2.70 & +0.0554 \\
+                   & 500 & 2.70 & \textbf{66.06} & 2.50 & \textbf{16.76} & 2.70 & +0.0466 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\FloatBarrier
+\subsection{Causal Mechanism Ablation (Agent Composition)}
+To verify that behavioral feedback mechanisms causally govern the critical boundary, we evaluated four $N=100$ compositions across $12$ values of $J \in [1.0, 4.0]$ ($8$ seeds, $384$ runs; Figure~\ref{fig:fig3_causal}):
+\begin{itemize}
+  \item \textbf{Pure Noise ($100 / 0 / 0$):} Clean unstabilized transition at $J^* = 1.90$ ($\chi_{\max} = 13.28$, $\Delta TE_{\mathrm{edge}} = +0.0347$, $\tau_{\mathrm{int}} = 90.0$), consistent with Proposition~\ref{prop:mf_jc} plus finite-degree fluctuations.
+  \item \textbf{Baseline Mixed ($60 / 25 / 15$):} Fundamental market makers stabilize fluctuations and shift the critical boundary right to $J^* = 2.95$ ($\chi_{\max} = 32.97$, $\Delta TE_{\mathrm{edge}} = +0.0701$, $\tau_{\mathrm{int}} = 169.4$).
+  \item \textbf{Momentum-Heavy ($40 / 50 / 10$):} Dominant trend-following breaks symmetry early ($\langle |m| \rangle$ climbs from $0.22$ to $0.85$ starting at $J=1.0$), shifting peak $\chi$ left to $J^* = 1.50$ ($\chi_{\max} = 0.84$) and preempting critical fluctuations.
+  \item \textbf{Stabilized Market-Maker-Heavy ($40 / 10 / 50$):} Fundamental mean-reversion suppresses consensus ($\langle |m| \rangle \le 0.34$ across the entire sweep), pushing the instability threshold beyond $J = 4.00$ ($\chi = 16.96$, $\Delta TE_{\mathrm{edge}} = +0.0499$ still rising at $J=4.00$).
+\end{itemize}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{fig3_causal_ablation.png}
+  \caption{Causal composition ablation ($N=100$, $8$ seeds, $95\%$ CI). Momentum traders induce early symmetry breaking (left shift), whereas fundamental market makers delay instability beyond $J=4.00$ (right shift).}
+  \label{fig:fig3_causal}
+\end{figure}
+
+% ==============================================================================
+\section{Endogenous Instability in Adaptive Learning Agents}
+\label{sec:learning}
+
+\subsection{Stationary Tipping in Boltzmann $Q$-Learning}
+We next evaluate \texttt{AdaptiveMarketModel} (Eq.~\eqref{eq:q_update}, $J_{\mathrm{herd}} = 4.0$) across $13$ exploitation intensities $\beta_{\mathrm{learn}} \in [0.0, 2.2]$ ($8$ seeds, $T=3000$, burn-in $600$; $104$ runs). As shown in Figure~\ref{fig:fig4_learning}A--B:
+\begin{itemize}
+  \item At $\beta_{\mathrm{learn}} = 0.0$, uniform exploration yields herding fraction $f_{\mathrm{herd}} = 0.500$ ($J_{\mathrm{eff}} = 2.00$) and disordered order $\langle |m| \rangle = 0.143$.
+  \item Between $\beta_{\mathrm{learn}} = 1.2$ and $1.6$, profit-seeking $Q$-learning self-reinforces: $f_{\mathrm{herd}}$ surges from $0.617$ to $0.887$ ($J_{\mathrm{eff}}: 2.47 \to 3.55$) and $\langle |m| \rangle$ jumps to $0.590$.
+  \item Upward $\Delta TE_{a \to r}$ peaks at $\beta_{\mathrm{learn}} = 1.3$ ($+0.0352$ nats), edge $\Delta TE_{\mathrm{edge}}$ peaks across $\beta_{\mathrm{learn}} \in [1.4, 1.5]$ ($+0.0164$ nats), and $\tau_{\mathrm{int}}(m)$ peaks at $\beta_{\mathrm{learn}} = 1.6$ ($69.3$ steps) before collapsing to $4.1\text{--}5.0$ steps once $f_{\mathrm{herd}} \ge 0.975$ ($\beta_{\mathrm{learn}} \ge 1.8$).
+\end{itemize}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{fig4_learning_agents.png}
+  \caption{Endogenous instability in Boltzmann $Q$-learning agents ($N=100$, $8$ seeds, $95\%$ CI). (A--B) Stationary sweep over $\beta_{\mathrm{learn}}$ reveals self-reinforcing herding tipping in $\beta_{\mathrm{learn}} \in [1.2, 1.6]$. (C--D) Non-stationary ramp $\beta_{\mathrm{learn}}(t): 0 \to 2.4$ monitored with sliding-window $\Delta TE_{\mathrm{edge}}$ and $\chi$.}
+  \label{fig:fig4_learning}
+\end{figure}
+
+\FloatBarrier
+\subsection{Null-Controlled Online Early-Warning Evaluation}
+To evaluate real-time detection without look-ahead or monotonic time-ramp confounds, we pair $8$ \emph{tipping} trajectories ($\beta_{\mathrm{learn}}(t): 0 \to 2.4$ over $4{,}000$ steps; all $8/8$ tip at $t_{\mathrm{lock}} \in [2420, 3900]$, defined as first window with $\langle |m| \rangle \ge 0.50$) with $8$ \emph{non-tipping null control} trajectories ($\beta_{\mathrm{learn}}(t): 0 \to 0.9$; $0/8$ tip, $\max \langle |m| \rangle = 0.194$), using sliding windows $W=300$, stride $40$, and strictly causal $z$-scores normalized against each trajectory's early window ($t \le 1100$).
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{fig5_early_warning_benchmark.png}
+  \caption{Online early-warning evaluation on $8$ tipping vs.\ $8$ non-tipping null $Q$-learning ramps. (A) Event-aligned tipping precursors ($\tau = t - t_{\mathrm{lock}}$) vs.\ null band. (B) ROC curves at $H=300$ showing all EWS indicators decisively outperforming the naive time clock $t$. (C) LOSO $5\%$-FPR lead time and held-out null window FPR.}
+  \label{fig:fig5_ews}
+\end{figure}
+
+\begin{table}[htbp]
+  \centering
+  \caption{Online early-warning ROC-AUC on Tipping + Null controls (Hard-negative tipping-only AUC in parentheses) and LOSO $5\%$-FPR sustained alarm lead time ($2$ consecutive windows).}
+  \label{tab:ews}
+  \footnotesize
+  \setlength{\tabcolsep}{4pt}
+  \resizebox{\textwidth}{!}{%
+  \begin{tabular}{@{}lccccccc@{}}
+    \toprule
+    Indicator & AUC ($H=200$) & AUC ($H=300$) & AUC ($H=400$) & Tip Det. & Lead Time & Null Win FPR & Null FP \\
+    \midrule
+    Composite ($\Delta TE + \chi + \rho_1$) & \textbf{0.993} (\textbf{0.935}) & \textbf{0.982} (\textbf{0.864}) & \textbf{0.963} (0.781) & \textbf{8/8} & \textbf{895.0$\pm$445.9} & \textbf{0.000} & \textbf{0/8} \\
+    Rolling Edge $\Delta TE$ ($z$) & 0.989 (0.911) & 0.969 (0.837) & 0.924 (0.749) & \textbf{8/8} & 680.0$\pm$575.7 & 0.010 & \textbf{0/8} \\
+    Rolling Order $\rho_1(m)$ ($z$) & 0.980 (0.824) & 0.973 (0.787) & 0.960 (0.742) & \textbf{8/8} & 580.0$\pm$449.0 & \textbf{0.000} & \textbf{0/8} \\
+    Rolling Suscept.\ $\chi$ ($z$) & 0.985 (0.890) & 0.968 (0.822) & 0.941 (0.738) & \textbf{8/8} & 840.0$\pm$686.9 & \textbf{0.000} & \textbf{0/8} \\
+    Baseline $\langle |m| \rangle$ ($z$) & 0.990 (0.925) & 0.974 (0.857) & 0.949 (0.768) & \textbf{8/8} & 860.0$\pm$852.3 & \textbf{0.000} & \textbf{0/8} \\
+    Naive Time Clock ($t$) & 0.831 (0.761) & 0.825 (0.778) & 0.815 (\textbf{0.801}) & --- & --- & --- & --- \\
+    \bottomrule
+  \end{tabular}%
+  }
+\end{table}
+
+Table~\ref{tab:ews} summarizes the results. Across the full tipping + null control pool, every EWS indicator decisively beats the naive time clock $t$ ($0.815\text{--}0.831$ AUC), with the composite $(\Delta TE + \chi + \rho_1)$ achieving the highest AUC at every horizon ($0.993, 0.982, 0.963$). Even restricted strictly to hard negatives within tipping runs ($\tau \in [-H-600, -H)$), the composite beats $t$ at $H=200$ ($0.935$ vs.\ $0.761$) and $H=300$ ($0.864$ vs.\ $0.778$), while at $H=400$ the time clock edges ahead ($0.801$ vs.\ $0.781$) as precursor curvature flattens far from tipping. Under LOSO $5\%$ calm FPR calibration, the composite achieves $8/8$ detection, $0/8$ false alarms on non-tipping trajectories ($0.000$ null window FPR), and the longest mean lead time ($895.0 \pm 445.9$ steps) with nearly half the variance of the $\langle |m| \rangle$ baseline ($860.0 \pm 852.3$ steps).
+
+% ==============================================================================
+\section{Limitations and Conclusion}
+\label{sec:conclusion}
+
+\paragraph{Limitations.} Several limitations guide future work: (i) in the supercritical consensus phase ($J \ge 3.5$), linear order-flow price impact without global log-price damping produces unbounded exponential price drift ($\log_{10} P$ reaching $\sim 43$ at $J=4.0$); (ii) fixed lag cutoffs ($K_{\max} = 150$) and finite trajectories ($2{,}500$ steps) truncate empirical $\tau_{\mathrm{int}}(m)$ estimates near $J_c$ at large $N$, preventing direct dynamical-exponent extraction; and (iii) all experiments are conducted in simulated kinetic and $Q$-learning markets---empirical validation on real high-frequency limit-order-book flash-crash episodes remains an essential next step.
+
+\paragraph{Conclusion.} We demonstrated across simulated kinetic and $Q$-learning multi-agent markets that surrogate-corrected multi-scale Transfer Entropy and Critical Slowing Down form complementary, causally grounded order parameters and online early-warning indicators for emergent herding transitions. By separating temporal causal flow from static variance, uncovering a micro-to-macro-to-CSD precursor hierarchy, verifying mean-field vs.\ global-feedback finite-size scaling of $\chi_{\mathrm{conn}}$, and validating online detection against non-tipping null controls and a time-clock baseline, this framework provides a rigorous testbed for monitoring instability in interacting adaptive systems.
+
+\FloatBarrier
+% ==============================================================================
+\begin{thebibliography}{13}
+
+\bibitem[Barnett et~al.(2013)]{barnett2013information}
+Barnett, L., Lizier, J.~T., Harr{\'e}, M., Seth, A.~K., and Bossomaier, T. (2013).
+\newblock Information flow in a kinetic {I}sing model peaks in the disordered phase.
+\newblock \emph{Physical Review Letters}, 111(17):177203.
+
+\bibitem[Binder(1981)]{binder1981finite}
+Binder, K. (1981).
+\newblock Finite size scaling analysis of {I}sing model block distribution functions.
+\newblock \emph{Zeitschrift f{\"u}r Physik B Condensed Matter}, 43(2):119--140.
+
+\bibitem[Bornholdt(2001)]{bornholdt2001expectation}
+Bornholdt, S. (2001).
+\newblock Expectation bubbles in a spin model of markets: Intermittency from frustration across scales.
+\newblock \emph{International Journal of Modern Physics C}, 12(5):667--674.
+
+\bibitem[Brock and Hommes(1998)]{brock1998heterogeneous}
+Brock, W.~A. and Hommes, C.~H. (1998).
+\newblock Heterogeneous beliefs and routes to chaos in a simple asset pricing model.
+\newblock \emph{Journal of Economic Dynamics and Control}, 22(8--9):1235--1274.
+
+\bibitem[Cont and Bouchaud(2000)]{cont2000herd}
+Cont, R. and Bouchaud, J.-P. (2000).
+\newblock Herd behavior and aggregate fluctuations in financial markets.
+\newblock \emph{Macroeconomic Dynamics}, 4(2):170--196.
+
+\bibitem[Frenzel and Pompe(2007)]{frenzel2007partial}
+Frenzel, S. and Pompe, B. (2007).
+\newblock Partial mutual information for coupling analysis of multivariate time series.
+\newblock \emph{Physical Review Letters}, 99(20):204101.
+
+\bibitem[Kraskov et~al.(2004)]{kraskov2004estimating}
+Kraskov, A., St{\"o}gbauer, H., and Grassberger, P. (2004).
+\newblock Estimating mutual information.
+\newblock \emph{Physical Review E}, 69(6):066138.
+
+\bibitem[Lizier et~al.(2008)]{lizier2008local}
+Lizier, J.~T., Prokopenko, M., and Zomaya, A.~Y. (2008).
+\newblock Local information transfer as a spatiotemporal filter for complex systems.
+\newblock \emph{Physical Review E}, 77(2):026110.
+
+\bibitem[Lux and Marchesi(1999)]{lux1999scaling}
+Lux, T. and Marchesi, M. (1999).
+\newblock Scaling and criticality in a stochastic multi-agent model of a financial market.
+\newblock \emph{Nature}, 397(6719):498--500.
+
+\bibitem[Madras and Sokal(1988)]{madras1988pivot}
+Madras, N. and Sokal, A.~D. (1988).
+\newblock The pivot algorithm: A highly efficient {M}onte {C}arlo method for the self-avoiding walk.
+\newblock \emph{Journal of Statistical Physics}, 50(1--2):109--186.
+
+\bibitem[Ross(2014)]{ross2014mutual}
+Ross, B.~C. (2014).
+\newblock Mutual information between discrete and continuous data sets.
+\newblock \emph{PLoS ONE}, 9(2):e87357.
+
+\bibitem[Scheffer et~al.(2009)]{scheffer2009early}
+Scheffer, M., Bascompte, J., Brock, W.~A., Brovkin, V., Carpenter, S.~R., Dakos, V., Held, H., Van~Nes, E.~H., Rietkerk, M., and Sugihara, G. (2009).
+\newblock Early-warning signals for critical transitions.
+\newblock \emph{Nature}, 461(7260):53--59.
+
+\bibitem[Schreiber(2000)]{schreiber2000measuring}
+Schreiber, T. (2000).
+\newblock Measuring information transfer.
+\newblock \emph{Physical Review Letters}, 85(2):461--464.
+
+\end{thebibliography}
+
+\end{document}

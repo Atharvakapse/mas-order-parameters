@@ -1,0 +1,111 @@
+{
+  "pure_noise": {
+    "per_size_peaks": {
+      "50": {
+        "J_peak_chi": 2.05,
+        "chi_max": 14.327,
+        "J_peak_chi_conn": 1.95,
+        "chi_conn_max": 2.016,
+        "J_peak_te_edge": 2.05,
+        "te_edge_max": 0.0652,
+        "binder_u4_min_J": 0.0297
+      },
+      "100": {
+        "J_peak_chi": 2.05,
+        "chi_max": 20.203,
+        "J_peak_chi_conn": 1.95,
+        "chi_conn_max": 2.824,
+        "J_peak_te_edge": 2.05,
+        "te_edge_max": 0.0486,
+        "binder_u4_min_J": -0.0022
+      },
+      "250": {
+        "J_peak_chi": 1.95,
+        "chi_max": 31.877,
+        "J_peak_chi_conn": 1.85,
+        "chi_conn_max": 4.426,
+        "J_peak_te_edge": 1.95,
+        "te_edge_max": 0.0353,
+        "binder_u4_min_J": -0.0036
+      },
+      "500": {
+        "J_peak_chi": 1.85,
+        "chi_max": 24.537,
+        "J_peak_chi_conn": 1.85,
+        "chi_conn_max": 6.376,
+        "J_peak_te_edge": 1.85,
+        "te_edge_max": 0.0188,
+        "binder_u4_min_J": 0.027
+      }
+    },
+    "chi_max_exponent": 0.27,
+    "chi_conn_max_exponent": 0.499,
+    "binder_crossings": {
+      "50_vs_100": [
+        1.8264
+      ],
+      "100_vs_250": [
+        1.8797
+      ],
+      "250_vs_500": [
+        1.545,
+        1.8198
+      ]
+    }
+  },
+  "baseline": {
+    "per_size_peaks": {
+      "50": {
+        "J_peak_chi": 3.15,
+        "chi_max": 14.189,
+        "J_peak_chi_conn": 2.6,
+        "chi_conn_max": 2.628,
+        "J_peak_te_edge": 2.8,
+        "te_edge_max": 0.0595,
+        "binder_u4_min_J": -0.0494
+      },
+      "100": {
+        "J_peak_chi": 2.6,
+        "chi_max": 21.279,
+        "J_peak_chi_conn": 2.6,
+        "chi_conn_max": 4.4,
+        "J_peak_te_edge": 2.6,
+        "te_edge_max": 0.0567,
+        "binder_u4_min_J": -0.1056
+      },
+      "250": {
+        "J_peak_chi": 2.7,
+        "chi_max": 43.739,
+        "J_peak_chi_conn": 2.6,
+        "chi_conn_max": 9.902,
+        "J_peak_te_edge": 2.7,
+        "te_edge_max": 0.0554,
+        "binder_u4_min_J": -0.1444
+      },
+      "500": {
+        "J_peak_chi": 2.7,
+        "chi_max": 66.063,
+        "J_peak_chi_conn": 2.5,
+        "chi_conn_max": 16.756,
+        "J_peak_te_edge": 2.7,
+        "te_edge_max": 0.0466,
+        "binder_u4_min_J": -0.1688
+      }
+    },
+    "chi_max_exponent": 0.684,
+    "chi_conn_max_exponent": 0.816,
+    "binder_crossings": {
+      "50_vs_100": [
+        2.5602
+      ],
+      "100_vs_250": [
+        2.7805
+      ],
+      "250_vs_500": [
+        2.7407
+      ]
+    }
+  },
+  "wall_seconds": 1566.89,
+  "n_runs": 1104
+}

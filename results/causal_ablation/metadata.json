@@ -1,0 +1,111 @@
+{
+  "config": {
+    "experiment": "causal_ablation",
+    "timestamp_utc": "2026-12-06T11:45:43.220835+00:00",
+    "mode": "kinetic",
+    "compositions": {
+      "pure_noise": [
+        100,
+        0,
+        0
+      ],
+      "baseline": [
+        60,
+        25,
+        15
+      ],
+      "momentum_heavy": [
+        40,
+        50,
+        10
+      ],
+      "stabilized_mm": [
+        40,
+        10,
+        50
+      ]
+    },
+    "J_grid": [
+      1.0,
+      1.5,
+      1.9,
+      2.2,
+      2.45,
+      2.65,
+      2.8,
+      2.95,
+      3.1,
+      3.3,
+      3.6,
+      4.0
+    ],
+    "seeds": [
+      300,
+      301,
+      302,
+      303,
+      304,
+      305,
+      306,
+      307
+    ],
+    "avg_degree": 8.0,
+    "beta": 1.0,
+    "strategy_weight": 1.0,
+    "inactivity_bias": 0.0,
+    "price_impact": 0.005,
+    "n_steps": 2500,
+    "burn_in": 400,
+    "max_workers": 6
+  },
+  "peak_shifts": {
+    "pure_noise": {
+      "J_peak_chi": 1.9,
+      "chi_max": 13.27627347930839,
+      "J_peak_te_edge": 1.9,
+      "te_edge_max": 0.03470961297868947,
+      "J_peak_tau_int": 1.9,
+      "tau_int_max": 90.03020050821084
+    },
+    "baseline": {
+      "J_peak_chi": 2.95,
+      "chi_max": 32.97461633304989,
+      "J_peak_te_edge": 2.95,
+      "te_edge_max": 0.07013963507839625,
+      "J_peak_tau_int": 2.95,
+      "tau_int_max": 169.41083093098715
+    },
+    "momentum_heavy": {
+      "J_peak_chi": 1.5,
+      "chi_max": 0.8399951349206349,
+      "J_peak_te_edge": 1.9,
+      "te_edge_max": 0.004825433668467182,
+      "J_peak_tau_int": 1.9,
+      "tau_int_max": 5.186218737768093
+    },
+    "stabilized_mm": {
+      "J_peak_chi": 4.0,
+      "chi_max": 16.95837281292517,
+      "J_peak_te_edge": 4.0,
+      "te_edge_max": 0.04985948472691482,
+      "J_peak_tau_int": 4.0,
+      "tau_int_max": 2.3839113322253995
+    }
+  },
+  "wall_seconds": 812.6,
+  "seconds_per_run": 2.116,
+  "system": {
+    "platform": "Windows-11-10.0.26300-SP0",
+    "python": "3.12.6",
+    "cpu_count": 8,
+    "numpy": "2.5.3",
+    "scipy": "1.18.1",
+    "pandas": "3.0.5",
+    "mesa": "3.5.1"
+  },
+  "outputs": {
+    "raw_runs_csv": "C:\\Users\\Asus\\.gemini\\antigravity\\scratch\\order-parameters-mas\\results\\causal_ablation\\raw_runs.csv",
+    "summary_csv": "C:\\Users\\Asus\\.gemini\\antigravity\\scratch\\order-parameters-mas\\results\\causal_ablation\\summary.csv",
+    "figure_png": "C:\\Users\\Asus\\.gemini\\antigravity\\scratch\\order-parameters-mas\\results\\causal_ablation\\fig3_causal_ablation.png"
+  }
+}

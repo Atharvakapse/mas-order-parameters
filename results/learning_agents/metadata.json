@@ -1,0 +1,59 @@
+{
+  "config": {
+    "experiment": "learning_agents",
+    "timestamp_utc": "2026-12-06T12:00:47.953070+00:00",
+    "j_herd": 4.0,
+    "learning_rate": 0.05,
+    "reward_scale": 100.0,
+    "herding_cost": 0.0,
+    "beta_learn_grid": [
+      0.0,
+      0.4,
+      0.8,
+      1.0,
+      1.2,
+      1.3,
+      1.35,
+      1.4,
+      1.45,
+      1.5,
+      1.6,
+      1.8,
+      2.2
+    ],
+    "seeds": [
+      400,
+      401,
+      402,
+      403,
+      404,
+      405,
+      406,
+      407
+    ],
+    "n_steps": 3000,
+    "burn_in": 600,
+    "ramp_steps": 4000,
+    "beta_max": 2.4,
+    "window": 300,
+    "stride": 40,
+    "max_workers": 6
+  },
+  "wall_seconds": 267.76,
+  "system": {
+    "platform": "Windows-11-10.0.26300-SP0",
+    "python": "3.12.6",
+    "cpu_count": 8,
+    "numpy": "2.5.3",
+    "scipy": "1.18.1",
+    "pandas": "3.0.5",
+    "mesa": "3.5.1"
+  },
+  "outputs": {
+    "stationary_raw_csv": "C:\\Users\\Asus\\.gemini\\antigravity\\scratch\\order-parameters-mas\\results\\learning_agents\\stationary_raw.csv",
+    "stationary_summary_csv": "C:\\Users\\Asus\\.gemini\\antigravity\\scratch\\order-parameters-mas\\results\\learning_agents\\stationary_summary.csv",
+    "ramp_raw_csv": "C:\\Users\\Asus\\.gemini\\antigravity\\scratch\\order-parameters-mas\\results\\learning_agents\\ramp_raw.csv",
+    "ramp_summary_csv": "C:\\Users\\Asus\\.gemini\\antigravity\\scratch\\order-parameters-mas\\results\\learning_agents\\ramp_summary.csv",
+    "figure_png": "C:\\Users\\Asus\\.gemini\\antigravity\\scratch\\order-parameters-mas\\results\\learning_agents\\fig4_learning_agents.png"
+  }
+}

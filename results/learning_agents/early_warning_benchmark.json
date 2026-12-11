@@ -1,0 +1,270 @@
+{
+  "null_trajectories_tipped": 0,
+  "lock_times_by_seed": {
+    "400": 3060,
+    "401": 3020,
+    "402": 3260,
+    "403": 2420,
+    "404": 3140,
+    "405": 3420,
+    "406": 3460,
+    "407": 3900
+  },
+  "roc_auc_with_null_controls": {
+    "200": {
+      "composite_ews_z": {
+        "label": "Composite (\u0394TE + \u03c7 + ACF1)",
+        "auc": 0.9925
+      },
+      "te_edge_excess_z": {
+        "label": "Rolling Edge \u0394TE (z)",
+        "auc": 0.9895
+      },
+      "susceptibility_z": {
+        "label": "Rolling Susceptibility \u03c7 (z)",
+        "auc": 0.9849
+      },
+      "m_acf1_z": {
+        "label": "Rolling Order ACF(1) (z)",
+        "auc": 0.9795
+      },
+      "m_abs_mean_z": {
+        "label": "Baseline <|m|> (z)",
+        "auc": 0.9897
+      },
+      "t": {
+        "label": "Naive Time Clock (t)",
+        "auc": 0.8314
+      }
+    },
+    "300": {
+      "composite_ews_z": {
+        "label": "Composite (\u0394TE + \u03c7 + ACF1)",
+        "auc": 0.9821
+      },
+      "te_edge_excess_z": {
+        "label": "Rolling Edge \u0394TE (z)",
+        "auc": 0.9688
+      },
+      "susceptibility_z": {
+        "label": "Rolling Susceptibility \u03c7 (z)",
+        "auc": 0.9683
+      },
+      "m_acf1_z": {
+        "label": "Rolling Order ACF(1) (z)",
+        "auc": 0.9729
+      },
+      "m_abs_mean_z": {
+        "label": "Baseline <|m|> (z)",
+        "auc": 0.974
+      },
+      "t": {
+        "label": "Naive Time Clock (t)",
+        "auc": 0.8251
+      }
+    },
+    "400": {
+      "composite_ews_z": {
+        "label": "Composite (\u0394TE + \u03c7 + ACF1)",
+        "auc": 0.9629
+      },
+      "te_edge_excess_z": {
+        "label": "Rolling Edge \u0394TE (z)",
+        "auc": 0.9243
+      },
+      "susceptibility_z": {
+        "label": "Rolling Susceptibility \u03c7 (z)",
+        "auc": 0.9409
+      },
+      "m_acf1_z": {
+        "label": "Rolling Order ACF(1) (z)",
+        "auc": 0.9601
+      },
+      "m_abs_mean_z": {
+        "label": "Baseline <|m|> (z)",
+        "auc": 0.9488
+      },
+      "t": {
+        "label": "Naive Time Clock (t)",
+        "auc": 0.8152
+      }
+    }
+  },
+  "roc_auc_hard_negatives": {
+    "200": {
+      "composite_ews_z": {
+        "label": "Composite (\u0394TE + \u03c7 + ACF1)",
+        "auc": 0.9354
+      },
+      "te_edge_excess_z": {
+        "label": "Rolling Edge \u0394TE (z)",
+        "auc": 0.9115
+      },
+      "susceptibility_z": {
+        "label": "Rolling Susceptibility \u03c7 (z)",
+        "auc": 0.8896
+      },
+      "m_acf1_z": {
+        "label": "Rolling Order ACF(1) (z)",
+        "auc": 0.824
+      },
+      "m_abs_mean_z": {
+        "label": "Baseline <|m|> (z)",
+        "auc": 0.9254
+      },
+      "t": {
+        "label": "Naive Time Clock (t)",
+        "auc": 0.7611
+      }
+    },
+    "300": {
+      "composite_ews_z": {
+        "label": "Composite (\u0394TE + \u03c7 + ACF1)",
+        "auc": 0.8637
+      },
+      "te_edge_excess_z": {
+        "label": "Rolling Edge \u0394TE (z)",
+        "auc": 0.8374
+      },
+      "susceptibility_z": {
+        "label": "Rolling Susceptibility \u03c7 (z)",
+        "auc": 0.8222
+      },
+      "m_acf1_z": {
+        "label": "Rolling Order ACF(1) (z)",
+        "auc": 0.7871
+      },
+      "m_abs_mean_z": {
+        "label": "Baseline <|m|> (z)",
+        "auc": 0.8568
+      },
+      "t": {
+        "label": "Naive Time Clock (t)",
+        "auc": 0.7777
+      }
+    },
+    "400": {
+      "composite_ews_z": {
+        "label": "Composite (\u0394TE + \u03c7 + ACF1)",
+        "auc": 0.7807
+      },
+      "te_edge_excess_z": {
+        "label": "Rolling Edge \u0394TE (z)",
+        "auc": 0.749
+      },
+      "susceptibility_z": {
+        "label": "Rolling Susceptibility \u03c7 (z)",
+        "auc": 0.7376
+      },
+      "m_acf1_z": {
+        "label": "Rolling Order ACF(1) (z)",
+        "auc": 0.7416
+      },
+      "m_abs_mean_z": {
+        "label": "Baseline <|m|> (z)",
+        "auc": 0.7677
+      },
+      "t": {
+        "label": "Naive Time Clock (t)",
+        "auc": 0.8015
+      }
+    }
+  },
+  "online_lead_time_loso_fpr05": {
+    "composite_ews_z": {
+      "label": "Composite (\u0394TE + \u03c7 + ACF1)",
+      "tip_detection_rate": 1.0,
+      "tip_detected_count": 8,
+      "lead_time_mean": 895.0,
+      "lead_time_std": 445.9,
+      "lead_times": [
+        1200,
+        720,
+        840,
+        560,
+        1080,
+        120,
+        1040,
+        1600
+      ],
+      "null_window_fpr": 0.0,
+      "null_trajectory_fp_count": 0
+    },
+    "te_edge_excess_z": {
+      "label": "Rolling Edge \u0394TE (z)",
+      "tip_detection_rate": 1.0,
+      "tip_detected_count": 8,
+      "lead_time_mean": 680.0,
+      "lead_time_std": 575.7,
+      "lead_times": [
+        360,
+        880,
+        200,
+        1080,
+        120,
+        120,
+        960,
+        1720
+      ],
+      "null_window_fpr": 0.0104,
+      "null_trajectory_fp_count": 0
+    },
+    "susceptibility_z": {
+      "label": "Rolling Susceptibility \u03c7 (z)",
+      "tip_detection_rate": 1.0,
+      "tip_detected_count": 8,
+      "lead_time_mean": 840.0,
+      "lead_time_std": 686.9,
+      "lead_times": [
+        1240,
+        120,
+        880,
+        120,
+        1120,
+        1000,
+        2080,
+        160
+      ],
+      "null_window_fpr": 0.0,
+      "null_trajectory_fp_count": 0
+    },
+    "m_acf1_z": {
+      "label": "Rolling Order ACF(1) (z)",
+      "tip_detection_rate": 1.0,
+      "tip_detected_count": 8,
+      "lead_time_mean": 580.0,
+      "lead_time_std": 449.0,
+      "lead_times": [
+        400,
+        880,
+        840,
+        40,
+        1120,
+        120,
+        1080,
+        160
+      ],
+      "null_window_fpr": 0.0,
+      "null_trajectory_fp_count": 0
+    },
+    "m_abs_mean_z": {
+      "label": "Baseline <|m|> (z)",
+      "tip_detection_rate": 1.0,
+      "tip_detected_count": 8,
+      "lead_time_mean": 860.0,
+      "lead_time_std": 852.3,
+      "lead_times": [
+        1200,
+        120,
+        2000,
+        120,
+        1080,
+        120,
+        2080,
+        160
+      ],
+      "null_window_fpr": 0.0,
+      "null_trajectory_fp_count": 0
+    }
+  }
+}

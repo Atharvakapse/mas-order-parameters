@@ -1,0 +1,64 @@
+{
+  "config": {
+    "experiment": "finite_size_scaling",
+    "timestamp_utc": "2026-12-06T11:22:18.683016+00:00",
+    "mode": "kinetic",
+    "N_grid": [
+      50,
+      100,
+      250,
+      500
+    ],
+    "J_grid": [
+      1.0,
+      1.5,
+      1.9,
+      2.2,
+      2.4,
+      2.55,
+      2.7,
+      2.8,
+      2.9,
+      3.0,
+      3.15,
+      3.3,
+      3.6,
+      4.0
+    ],
+    "seeds": [
+      200,
+      201,
+      202,
+      203,
+      204,
+      205,
+      206,
+      207
+    ],
+    "avg_degree": 8.0,
+    "beta": 1.0,
+    "strategy_weight": 1.0,
+    "inactivity_bias": 0.0,
+    "price_impact": 0.005,
+    "n_steps": 2500,
+    "burn_in": 400,
+    "max_workers": 6
+  },
+  "wall_seconds": 1369.62,
+  "seconds_per_run": 3.057,
+  "system": {
+    "platform": "Windows-11-10.0.26300-SP0",
+    "python": "3.12.6",
+    "cpu_count": 8,
+    "numpy": "2.5.3",
+    "scipy": "1.18.1",
+    "pandas": "3.0.5",
+    "mesa": "3.5.1"
+  },
+  "outputs": {
+    "raw_runs_csv": "C:\\Users\\Asus\\.gemini\\antigravity\\scratch\\order-parameters-mas\\results\\finite_size_scaling\\raw_runs.csv",
+    "summary_csv": "C:\\Users\\Asus\\.gemini\\antigravity\\scratch\\order-parameters-mas\\results\\finite_size_scaling\\summary.csv",
+    "scaling_analysis_json": "C:\\Users\\Asus\\.gemini\\antigravity\\scratch\\order-parameters-mas\\results\\finite_size_scaling\\scaling_analysis.json",
+    "figure_png": "C:\\Users\\Asus\\.gemini\\antigravity\\scratch\\order-parameters-mas\\results\\finite_size_scaling\\fig2_finite_size_scaling.png"
+  }
+}
