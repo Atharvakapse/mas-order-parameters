@@ -64,10 +64,4 @@ python experiments/run_learning_agents.py
 python experiments/evaluate_early_warning.py
 ```
 
-### Compiling the Paper on Overleaf
-Upload `paper/overleaf_main.tex` as `main.tex` along with the 5 figure PNGs from `results/`:
-- `results/sweep_N100_csd_te/fig1_order_parameters_csd.png`
-- `results/finite_size_scaling/fig2_finite_size_scaling.png`
-- `results/causal_ablation/fig3_causal_ablation.png`
-- `results/learning_agents/fig4_learning_agents.png`
-- `results/learning_agents/fig5_early_warning_benchmark.png`
+
